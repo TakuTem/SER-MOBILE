@@ -1,6 +1,6 @@
 # SER mobile
 
-React Native app for the SIR API. It signs in through `/auth/login` and `/auth/register`, then follows the same booking, bid, business, and employee routes as the web apps.
+React Native app for the SER API. It signs in through `/auth/login` and `/auth/register`, then follows the same booking, bid, business, and employee routes as the web apps.
 
 The API address is saved on the device. `http://localhost:8000` works in the iOS simulator. An Android emulator should use `http://10.0.2.2:8000`. A physical phone needs your computer's LAN address, and the API has to be reachable on that network.
 
