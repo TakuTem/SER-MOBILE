@@ -70,7 +70,17 @@ export const CATEGORIES = [
   },
 ];
 
-export async function createRequest(session, { category, address, date, time, notes }) {
+export async function suggestAddresses(apiUrl, query) {
+  if (!query || query.trim().length < 3) return [];
+  const data = await api(apiUrl, `/api/places/autocomplete?q=${encodeURIComponent(query.trim())}`);
+  return Array.isArray(data.predictions) ? data.predictions : [];
+}
+
+export async function resolveAddress(apiUrl, placeId) {
+  return api(apiUrl, `/api/places/details?place_id=${encodeURIComponent(placeId)}`);
+}
+
+export async function createRequest(session, { category, address, date, time, notes, latitude, longitude }) {
   const catalogue = await api(session.apiUrl, `/services/categories/${category.slug}`);
   const service = (catalogue.subcategories || []).flatMap((item) => item.services || [])[0];
   if (!service) throw new Error("No service is configured for this category yet.");
@@ -84,6 +94,8 @@ export async function createRequest(session, { category, address, date, time, no
       category_id: catalogue.id,
       booking_details: category.details,
       requested_address: address,
+      requested_latitude: latitude,
+      requested_longitude: longitude,
       requested_date: when.toISOString(),
       requested_time: time || "09:00",
       customer_notes: notes || "",

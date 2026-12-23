@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { CATEGORIES, api, createRequest, normaliseApiUrl } from "./src/api";
+import { CATEGORIES, api, createRequest, normaliseApiUrl, resolveAddress, suggestAddresses } from "./src/api";
 import { clearSession, loadApiUrl, loadSession, saveSession } from "./src/session";
 import { Button, Card, ErrorText, Field, ScreenTitle, colors, money } from "./src/ui";
 
@@ -205,6 +205,8 @@ function SignedIn({ session, screen, setScreen, openBooking, onSignOut }) {
 function Request({ session }) {
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [address, setAddress] = useState("");
+  const [coords, setCoords] = useState({ latitude: undefined, longitude: undefined });
+  const [suggestions, setSuggestions] = useState([]);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("09:00");
   const [notes, setNotes] = useState("");
@@ -225,7 +227,7 @@ function Request({ session }) {
     }
     setBusy(true);
     try {
-      const booking = await createRequest(session, { category, address, date, time, notes });
+      const booking = await createRequest(session, { category, address, date, time, notes, latitude: coords.latitude, longitude: coords.longitude });
       setDone(`Request ${booking.id} is open for bids. Estimated ${money(booking.estimated_price)}.`);
     } catch (err) {
       setError(err.message);
@@ -244,7 +246,35 @@ function Request({ session }) {
           </Pressable>
         ))}
       </View>
-      <Field label="Address" value={address} onChangeText={setAddress} autoCapitalize="words" placeholder="12 Main Rd, Sandton" />
+      <Field
+        label="Address"
+        value={address}
+        onChangeText={(value) => {
+          setAddress(value);
+          setCoords({ latitude: undefined, longitude: undefined });
+          suggestAddresses(session.apiUrl, value).then(setSuggestions).catch(() => setSuggestions([]));
+        }}
+        autoCapitalize="words"
+        placeholder="12 Main Rd, Sandton"
+      />
+      {suggestions.map((row) => (
+        <Pressable
+          key={row.place_id}
+          onPress={async () => {
+            try {
+              const place = await resolveAddress(session.apiUrl, row.place_id);
+              setAddress(place.address || row.description);
+              setCoords({ latitude: place.latitude, longitude: place.longitude });
+            } catch {
+              setAddress(row.description);
+            }
+            setSuggestions([]);
+          }}
+          style={styles.chip}
+        >
+          <Text style={styles.chipText}>{row.description}</Text>
+        </Pressable>
+      ))}
       <Field label="Date" value={date} onChangeText={setDate} placeholder="2026-12-20" />
       <Field label="Time" value={time} onChangeText={setTime} placeholder="09:00" />
       <Field label="Notes" value={notes} onChangeText={setNotes} autoCapitalize="sentences" />
