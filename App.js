@@ -74,7 +74,7 @@ export default function App() {
 
 function Auth({ onSignIn }) {
   const [mode, setMode] = useState("login");
-  const [apiUrl, setApiUrl] = useState("http://localhost:8000");
+  const [apiUrl, setApiUrl] = useState("https://ser-mvp-api.onrender.com");
   const [role, setRole] = useState("CUSTOMER");
   const [form, setForm] = useState({
     email: "",

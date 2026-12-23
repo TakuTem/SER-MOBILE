@@ -1,4 +1,4 @@
-const DEFAULT_API = "http://localhost:8000";
+const DEFAULT_API = "https://ser-mvp-api.onrender.com";
 
 export function normaliseApiUrl(value) {
   const trimmed = (value || DEFAULT_API).trim().replace(/\/$/, "");
@@ -51,10 +51,16 @@ export const CATEGORIES = [
     details: { bedrooms: 2, bathrooms: 1, clean_type: "standard", property_type: "house" },
   },
   {
+    key: "hair",
+    slug: "cosmetic",
+    label: "Hair",
+    details: { service_key: "box_braids", group: "hair" },
+  },
+  {
     key: "beauty",
     slug: "cosmetic",
     label: "Beauty",
-    details: { service_type: "beauty", provider_set_price: "300" },
+    details: { service_key: "gel_manicure", group: "nails" },
   },
   {
     key: "fitness",

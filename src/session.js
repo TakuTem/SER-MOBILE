@@ -4,7 +4,7 @@ const SESSION_KEY = "ser.session";
 const URL_KEY = "ser.apiUrl";
 
 export async function loadApiUrl() {
-  return (await AsyncStorage.getItem(URL_KEY)) || "http://localhost:8000";
+  return (await AsyncStorage.getItem(URL_KEY)) || "https://ser-mvp-api.onrender.com";
 }
 
 export async function saveApiUrl(url) {
